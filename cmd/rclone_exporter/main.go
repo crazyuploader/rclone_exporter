@@ -330,7 +330,7 @@ func runServer(_ context.Context, cmd *cli.Command) error {
 	}
 
 	// Create Prometheus exporter
-	exp := exporter.NewExporter(client)
+	exp := exporter.NewExporter(client, rcloneTimeout)
 	defer exp.Close() // Ensure cleanup
 
 	// Add build info metric to the exporter's registry
