@@ -18,6 +18,12 @@ const (
 	MaxRemoteNameLength = 255
 	MaxConcurrentProbes = 10
 	namespace           = "rclone"
+
+	// probeWriteMargin is added to the rclone timeout when extending a
+	// probe's write deadline. It covers the remote type lookup (`rclone
+	// config dump`, up to 10s) that runs before `rclone size`, plus time
+	// to write the response.
+	probeWriteMargin = 15 * time.Second
 )
 
 var (
@@ -32,16 +38,20 @@ type Exporter struct {
 	probeRequestsTotal prometheus.Counter
 	registry           *prometheus.Registry
 	semaphore          chan struct{}
+	probeTimeout       time.Duration
 	mu                 sync.RWMutex
 }
 
 // NewExporter creates a new Exporter instance with a custom registry.
-func NewExporter(rcloneClient rclone.Client) *Exporter {
+// probeTimeout is the rclone command timeout; probe responses are allowed
+// that long, plus a margin, before the server gives up writing them.
+func NewExporter(rcloneClient rclone.Client, probeTimeout time.Duration) *Exporter {
 	registry := prometheus.NewRegistry()
 
 	e := &Exporter{
 		rcloneClient: rcloneClient,
 		registry:     registry,
+		probeTimeout: probeTimeout,
 		semaphore:    make(chan struct{}, MaxConcurrentProbes),
 		scrapeErrorsTotal: prometheus.NewCounter(
 			prometheus.CounterOpts{
@@ -157,6 +167,16 @@ func (e *Exporter) ProbeHandler(w http.ResponseWriter, r *http.Request) {
 	default:
 		e.handleError(w, r, remote, "Too many concurrent requests", http.StatusTooManyRequests, nil)
 		return
+	}
+
+	// The server's WriteTimeout is shorter than the rclone timeout, so a
+	// probe that ran longer would finish and then fail to send its
+	// response. Give this response as long as rclone is allowed to run.
+	if e.probeTimeout > 0 {
+		deadline := time.Now().Add(e.probeTimeout + probeWriteMargin)
+		if err := http.NewResponseController(w).SetWriteDeadline(deadline); err != nil {
+			log.Warn().Err(err).Str("remote", remote).Msg("Could not extend probe write deadline")
+		}
 	}
 
 	start := time.Now()
