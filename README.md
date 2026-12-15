@@ -1,5 +1,10 @@
 # Rclone Exporter
 
+[![Latest release](https://img.shields.io/github/v/release/crazyuploader/rclone_exporter)](https://github.com/crazyuploader/rclone_exporter/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/crazyuploader/rclone_exporter/total)](https://github.com/crazyuploader/rclone_exporter/releases)
+[![Go version](https://img.shields.io/github/go-mod/go-version/crazyuploader/rclone_exporter)](go.mod)
+[![Container image](https://img.shields.io/badge/ghcr.io-container-blue?logo=docker&logoColor=white)](https://github.com/crazyuploader/rclone_exporter/pkgs/container/rclone_exporter)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/crazyuploader/rclone_exporter/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/crazyuploader/rclone_exporter/tree/main)
 [![GoReleaser Release Pipeline](https://github.com/crazyuploader/rclone_exporter/actions/workflows/build-and-release.yml/badge.svg)](https://github.com/crazyuploader/rclone_exporter/actions/workflows/build-and-release.yml)
 [![Publish to GitHub Container Registry](https://github.com/crazyuploader/rclone_exporter/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/crazyuploader/rclone_exporter/actions/workflows/docker-publish.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
@@ -16,7 +21,7 @@ A Prometheus exporter for `rclone`, designed to monitor the size, object count, 
 
 ### Prerequisites
 
-- **Go (1.24+):** To build from source.
+- **Go (1.26+):** To build from source.
 - **rclone:** Must be installed and configured (`rclone.conf`) on the host running the exporter.
 - **Prometheus:** To scrape metrics.
 
