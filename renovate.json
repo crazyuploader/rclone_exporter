@@ -6,7 +6,6 @@
   "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
 
   "rebaseWhen": "conflicted",
-  "recreateClosed": true,
   "recreateWhen": "always",
   "gomod": {
     "enabled": true
