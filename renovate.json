@@ -17,6 +17,11 @@
       "automerge": true,
       "postUpdateOptions": ["gomodTidy"],
       "rebaseWhen": "behind-base-branch"
+    },
+    {
+      "matchManagers": ["gomod"],
+      "matchDepNames": ["go"],
+      "rangeStrategy": "bump"
     }
   ],
 
